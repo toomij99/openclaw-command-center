@@ -2571,6 +2571,32 @@
         $set("nav-avg-tokens", "textContent", stats.avgTokensPerSession || "-");
         $set("nav-avg-cost", "textContent", stats.avgCostPerSession || "-");
 
+        // Update OpenCode quota card if data is available
+        if (stats.opencode) {
+          const sessionPct = stats.opencode.sessionPercent || 0;
+          const weekPct = stats.opencode.weekPercent || 0;
+          const tasksToday = stats.opencode.tasksToday || 0;
+
+          $set("opencode-session-pct", "textContent", sessionPct + "%");
+          $set("opencode-week-pct", "textContent", weekPct + "%");
+          $set("opencode-tasks", "textContent", tasksToday);
+
+          const sessionBar = document.getElementById("opencode-session-bar");
+          const weekBar = document.getElementById("opencode-week-bar");
+
+          if (sessionBar) {
+            sessionBar.style.width = sessionPct + "%";
+            sessionBar.className =
+              "quota-bar-fill " + (sessionPct < 50 ? "low" : sessionPct < 80 ? "medium" : "high");
+          }
+
+          if (weekBar) {
+            weekBar.style.width = weekPct + "%";
+            weekBar.className =
+              "quota-bar-fill " + (weekPct < 50 ? "low" : weekPct < 80 ? "medium" : "high");
+          }
+        }
+
         // Load preference and update selector
         const savedWindow = getSavingsWindowPref();
         const windowSelect = document.getElementById("savings-window-select");
@@ -4471,6 +4497,26 @@
 
           h5Bar.className = `quota-bar-fill ${h5Pct < 50 ? "low" : h5Pct < 80 ? "medium" : "high"}`;
           dayBar.className = `quota-bar-fill ${dayPct < 50 ? "low" : dayPct < 80 ? "medium" : "high"}`;
+        }
+
+        // OpenCode quotas
+        if (quotaData.opencode) {
+          const sessionPct = quotaData.opencode.sessionPercent || 0;
+          const weekPct = quotaData.opencode.weekPercent || 0;
+
+          document.getElementById("opencode-session-pct").textContent = `${sessionPct}%`;
+          document.getElementById("opencode-week-pct").textContent = `${weekPct}%`;
+          document.getElementById("opencode-tasks").textContent =
+            quotaData.opencode.tasksToday || 0;
+
+          const sessionBar = document.getElementById("opencode-session-bar");
+          const weekBar = document.getElementById("opencode-week-bar");
+
+          sessionBar.style.width = `${sessionPct}%`;
+          weekBar.style.width = `${weekPct}%`;
+
+          sessionBar.className = `quota-bar-fill ${sessionPct < 50 ? "low" : sessionPct < 80 ? "medium" : "high"}`;
+          weekBar.className = `quota-bar-fill ${weekPct < 50 ? "low" : weekPct < 80 ? "medium" : "high"}`;
         }
       }
 
