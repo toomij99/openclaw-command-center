@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="agents.pageTitle">Agents - OpenClaw Command Center</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/lib/morphdom.min.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/sidebar.js"></script>
+  </head>
+  <body>
+    <!-- Sidebar container (populated by sidebar.js) -->
+    <div id="sidebar-container"></div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper" id="main-wrapper">
+      <header>
+        <div class="header-left">
+          <button
+            class="sidebar-toggle"
+            onclick="toggleSidebar()"
+            style="display: none"
+            id="mobile-menu-btn"
+          >
+            ☰
+          </button>
+          <h1 class="page-title">🤖 Agents</h1>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="dashboard-grid">
+          <!-- Agents Overview Card -->
+          <div class="card" style="grid-column: 1 / -1">
+            <div class="card-header">
+              <h2 style="margin: 0">OpenClaw Agents Overview</h2>
+              <span style="font-size: 0.9rem; opacity: 0.7" id="agents-last-updated">—</span>
+            </div>
+            <div class="card-body">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 20px">
+                <div class="stat-box">
+                  <div class="stat-label">Total Agents</div>
+                  <div class="stat-value" id="total-agents">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Total Tasks</div>
+                  <div class="stat-value" id="total-tasks">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Total Tokens Used</div>
+                  <div class="stat-value" id="total-tokens" style="font-size: 0.9rem">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agents Table -->
+          <div class="card" style="grid-column: 1 / -1">
+            <div class="card-header">
+              <h2 style="margin: 0">Agent Details</h2>
+            </div>
+            <div class="card-body" style="overflow-x: auto">
+              <table class="agents-table" id="agents-table">
+                <thead>
+                  <tr>
+                    <th>Agent Name</th>
+                    <th>Model</th>
+                    <th>Provider</th>
+                    <th>Total Sessions</th>
+                    <th>Input Tokens</th>
+                    <th>Output Tokens</th>
+                    <th>Total Tokens</th>
+                    <th>Context Window</th>
+                    <th>Last Activity</th>
+                  </tr>
+                </thead>
+                <tbody id="agents-tbody">
+                  <tr>
+                    <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted)">
+                      Loading agents...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Agent Details Cards -->
+          <div id="agent-cards-container" style="grid-column: 1 / -1"></div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // State
+      let agentsData = { agents: [] };
+
+      // Utility functions
+      function formatBytes(bytes) {
+        if (bytes === 0) return "0 B";
+        const k = 1000;
+        const sizes = ["B", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+      }
+
+      function formatTokens(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+        if (n >= 1000) return (n / 1000).toFixed(1) + "k";
+        return n.toString();
+      }
+
+      function timeAgo(minutes) {
+        if (!minutes) return "—";
+        if (minutes < 1) return "just now";
+        if (minutes < 60) return minutes + "m ago";
+        if (minutes < 1440) return Math.floor(minutes / 60) + "h ago";
+        return Math.floor(minutes / 1440) + "d ago";
+      }
+
+      // Render functions
+      function renderAgentsTable() {
+        if (!agentsData.agents || agentsData.agents.length === 0) {
+          document.getElementById("agents-tbody").innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted)">
+                No agents found
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const rows = agentsData.agents.map((agent) => {
+          const currentModel = agent.currentModel || "—";
+          const modelProvider = agent.modelProvider || "—";
+          const inputTokens = agent.metrics?.tokenUsage?.input || 0;
+          const outputTokens = agent.metrics?.tokenUsage?.output || 0;
+          const totalTokens = agent.metrics?.tokenUsage?.total || 0;
+          const contextTokens = agent.contextTokens || 0;
+          const minutesAgo = agent.metrics?.minutesAgo;
+
+          return `
+            <tr>
+              <td style="font-weight: 500; color: var(--accent)">${agent.name}</td>
+              <td style="font-size: 0.85rem">${currentModel}</td>
+              <td style="font-size: 0.85rem">${modelProvider}</td>
+              <td style="text-align: center">${agent.metrics?.taskCount || 0}</td>
+              <td style="text-align: right; font-family: monospace; font-size: 0.85rem">${formatTokens(inputTokens)}</td>
+              <td style="text-align: right; font-family: monospace; font-size: 0.85rem">${formatTokens(outputTokens)}</td>
+              <td style="text-align: right; font-family: monospace; font-weight: 500">${formatTokens(totalTokens)}</td>
+              <td style="text-align: center; font-size: 0.85rem">${formatBytes(contextTokens)}</td>
+              <td style="text-align: center; color: var(--text-muted); font-size: 0.85rem">${timeAgo(minutesAgo)}</td>
+            </tr>
+          `;
+        });
+
+        document.getElementById("agents-tbody").innerHTML = rows.join("");
+      }
+
+      function renderAgentCards() {
+        const container = document.getElementById("agent-cards-container");
+        if (!agentsData.agents || agentsData.agents.length === 0) {
+          container.innerHTML = "";
+          return;
+        }
+
+        const cards = agentsData.agents.map((agent) => {
+          const inputTokens = agent.metrics?.tokenUsage?.input || 0;
+          const outputTokens = agent.metrics?.tokenUsage?.output || 0;
+          const totalTokens = agent.metrics?.tokenUsage?.total || 0;
+          const taskCount = agent.metrics?.taskCount || 0;
+
+          return `
+            <div class="card" style="grid-column: span 1">
+              <div class="card-header">
+                <h3 style="margin: 0; color: var(--accent)">${agent.name}</h3>
+              </div>
+              <div class="card-body">
+                <div style="display: grid; gap: 12px">
+                  <div>
+                    <div style="font-size: 0.85rem; opacity: 0.7">Model</div>
+                    <div style="font-weight: 500; font-size: 0.9rem">${agent.currentModel || "—"}</div>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.85rem; opacity: 0.7">Provider</div>
+                    <div style="font-weight: 500; font-size: 0.9rem">${agent.modelProvider || "—"}</div>
+                  </div>
+                  <div style="border-top: 1px solid var(--border); padding-top: 12px">
+                    <div style="font-size: 0.85rem; opacity: 0.7">Token Usage</div>
+                    <div style="font-family: monospace; font-size: 0.85rem; margin-top: 4px">
+                      <div>Input: <span style="color: var(--green)">${formatTokens(inputTokens)}</span></div>
+                      <div>Output: <span style="color: var(--orange)">${formatTokens(outputTokens)}</span></div>
+                      <div style="font-weight: 500; margin-top: 4px">Total: <span style="color: var(--accent)">${formatTokens(totalTokens)}</span></div>
+                    </div>
+                  </div>
+                  <div style="border-top: 1px solid var(--border); padding-top: 12px">
+                    <div style="font-size: 0.85rem; opacity: 0.7">Tasks</div>
+                    <div style="font-weight: 500; font-size: 1.1rem">${taskCount}</div>
+                  </div>
+                  <div style="border-top: 1px solid var(--border); padding-top: 12px">
+                    <div style="font-size: 0.85rem; opacity: 0.7">Last Activity</div>
+                    <div style="font-size: 0.9rem">${agent.metrics?.lastActivity ? new Date(agent.metrics.lastActivity).toLocaleString() : "—"}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = cards.join("");
+      }
+
+      function renderOverview() {
+        const totalAgents = agentsData.agents?.length || 0;
+        const totalTasks = agentsData.agents?.reduce((sum, a) => sum + (a.metrics?.taskCount || 0), 0) || 0;
+        const totalTokens = agentsData.agents?.reduce((sum, a) => sum + (a.metrics?.tokenUsage?.total || 0), 0) || 0;
+
+        document.getElementById("total-agents").textContent = totalAgents;
+        document.getElementById("total-tasks").textContent = totalTasks;
+        document.getElementById("total-tokens").textContent = formatTokens(totalTokens);
+        document.getElementById("agents-last-updated").textContent = new Date().toLocaleTimeString();
+      }
+
+      function renderAll() {
+        renderOverview();
+        renderAgentsTable();
+        renderAgentCards();
+      }
+
+      // Fetch agents data
+      async function fetchAgents() {
+        try {
+          const response = await fetch("/api/agents");
+          agentsData = await response.json();
+          renderAll();
+        } catch (e) {
+          console.error("[Agents] Fetch error:", e);
+          document.getElementById("agents-tbody").innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align: center; padding: 40px; color: var(--red)">
+                Error loading agents: ${e.message}
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      // Initialize
+      function init() {
+        console.log("[Agents] Initializing...");
+        fetchAgents();
+        // Refresh every 30 seconds
+        setInterval(fetchAgents, 30000);
+      }
+
+      // Start when ready
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        setTimeout(init, 0);
+      }
+    </script>
+
+    <style>
+      .agents-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      .agents-table thead {
+        background: var(--card-bg);
+        border-bottom: 2px solid var(--border);
+      }
+      .agents-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .agents-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s ease;
+      }
+      .agents-table tbody tr:hover {
+        background: var(--card-hover);
+      }
+      .agents-table td {
+        padding: 12px;
+      }
+
+      .stat-box {
+        background: var(--card-hover);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      @media (max-width: 1200px) {
+        .agents-table {
+          font-size: 0.8rem;
+        }
+        .agents-table th,
+        .agents-table td {
+          padding: 8px;
+        }
+      }
+    </style>
+  </body>
+</html>
