@@ -115,6 +115,7 @@ function renderAll() {
   // Each render function generates HTML and morphdom patches the DOM
   renderVitals();
   renderTokenStats();
+  renderQuotas();
   renderLlmUsage();
   renderSessions();
   renderCron();
@@ -206,6 +207,37 @@ function renderTokenStats() {
 
 function renderLlmUsage() {
   // Placeholder - will be extracted to component
+}
+
+function renderQuotas() {
+  if (!state.tokenStats) return;
+  const t = state.tokenStats;
+
+  // Claude (Anthropic) quotas
+  if (t.claude) {
+    setText("claude-compact-session-pct", t.claude.sessionPercent || 0);
+    setWidth("claude-compact-session-bar", (t.claude.sessionPercent || 0) + "%");
+    setText("claude-compact-week-pct", t.claude.weekPercent || 0);
+    setWidth("claude-compact-week-bar", (t.claude.weekPercent || 0) + "%");
+  }
+
+  // Codex (OpenAI) quotas
+  if (t.codex) {
+    setText("codex-5h-pct", t.codex.fiveHourPercent || 0);
+    setWidth("codex-5h-bar", (t.codex.fiveHourPercent || 0) + "%");
+    setText("codex-day-pct", t.codex.dayPercent || 0);
+    setWidth("codex-day-bar", (t.codex.dayPercent || 0) + "%");
+    setText("codex-tasks", t.codex.tasksToday || 0);
+  }
+
+  // OpenCode quotas
+  if (t.opencode) {
+    setText("opencode-session-pct", t.opencode.sessionPercent || 0);
+    setWidth("opencode-session-bar", (t.opencode.sessionPercent || 0) + "%");
+    setText("opencode-week-pct", t.opencode.weekPercent || 0);
+    setWidth("opencode-week-bar", (t.opencode.weekPercent || 0) + "%");
+    setText("opencode-tasks", t.opencode.tasksToday || 0);
+  }
 }
 
 function renderSessions() {

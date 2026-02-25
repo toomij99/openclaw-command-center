@@ -395,6 +395,48 @@
               </div>
             </div>
           </div>
+
+          <div class="utilization-card" id="opencode-quota">
+            <div class="utilization-header">
+              <div class="utilization-icon opencode">🌐</div>
+              <div>
+                <div class="utilization-title">OpenCode</div>
+                <div class="utilization-subtitle">API Usage</div>
+              </div>
+            </div>
+            <div>
+              <div class="quota-stats">
+                <span>Session Usage</span>
+                <span><span class="quota-value" id="opencode-session-pct">-%</span> used</span>
+              </div>
+              <div class="quota-bar">
+                <div class="quota-bar-fill low" id="opencode-session-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div style="margin-top: 8px">
+              <div class="quota-stats">
+                <span>Weekly Usage</span>
+                <span><span class="quota-value" id="opencode-week-pct">-%</span> used</span>
+              </div>
+              <div class="quota-bar">
+                <div class="quota-bar-fill low" id="opencode-week-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div
+              style="
+                margin-top: 16px;
+                padding-top: 12px;
+                border-top: 1px solid var(--border);
+                font-size: 0.75rem;
+                color: var(--text-muted);
+              "
+            >
+              <div style="display: flex; justify-content: space-between">
+                <span>Tasks Today</span>
+                <span id="opencode-tasks">0</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Quick Actions -->

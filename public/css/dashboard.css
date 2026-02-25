@@ -1808,6 +1808,9 @@ main {
 .utilization-icon.openai {
   background: rgba(16, 163, 127, 0.2);
 }
+.utilization-icon.opencode {
+  background: rgba(100, 200, 255, 0.2);
+}
 .utilization-title {
   font-weight: 600;
   font-size: 0.9rem;
