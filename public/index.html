@@ -1239,6 +1239,226 @@
           </div>
         </div>
 
+        <!-- Tool Control Center Section -->
+        <div class="section" id="tools-section">
+          <div class="section-header">
+            <div class="section-title">🛠️ Tool Control Center</div>
+            <div class="section-actions">
+              <button
+                class="btn-secondary"
+                onclick="refreshToolsStatus()"
+                title="Refresh tools status"
+                id="tools-refresh-btn"
+              >
+                🔄
+              </button>
+            </div>
+          </div>
+
+          <!-- Tool cards grid -->
+          <div class="tools-grid" id="tools-grid">
+            <!-- Opencode Card -->
+            <div class="tool-card" id="tool-card-opencode">
+              <div class="tool-card-header">
+                <div class="tool-icon opencode">💻</div>
+                <div class="tool-info">
+                  <div class="tool-name">Opencode</div>
+                  <div class="tool-version" id="opencode-version">Loading...</div>
+                </div>
+                <div class="tool-status-badge" id="opencode-status-badge">
+                  <span class="status-dot"></span>
+                  <span id="opencode-status-text">Checking...</span>
+                </div>
+              </div>
+
+              <div class="tool-metrics">
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Installed</span>
+                  <span class="tool-metric-value" id="opencode-installed">-</span>
+                </div>
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Config</span>
+                  <span class="tool-metric-value" id="opencode-config-path">-</span>
+                </div>
+              </div>
+
+              <div class="tool-config-viewer" id="opencode-config-viewer" style="display: none">
+                <div class="tool-config-title">Configuration</div>
+                <pre class="tool-config-pre" id="opencode-config-content"></pre>
+              </div>
+
+              <div class="tool-actions">
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('opencode', 'version')"
+                  title="Check version"
+                >
+                  📋 Version
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="toggleToolConfig('opencode')"
+                  title="View config"
+                  id="opencode-config-btn"
+                >
+                  ⚙️ Config
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('opencode', 'status')"
+                  title="Get status"
+                >
+                  🔍 Status
+                </button>
+              </div>
+
+              <div class="tool-output" id="opencode-output" style="display: none">
+                <div class="tool-output-label">Output</div>
+                <pre class="tool-output-pre" id="opencode-output-text"></pre>
+              </div>
+            </div>
+
+            <!-- Openclaw Card -->
+            <div class="tool-card" id="tool-card-openclaw">
+              <div class="tool-card-header">
+                <div class="tool-icon openclaw">🦞</div>
+                <div class="tool-info">
+                  <div class="tool-name">Openclaw</div>
+                  <div class="tool-version" id="openclaw-version">Loading...</div>
+                </div>
+                <div class="tool-status-badge" id="openclaw-status-badge">
+                  <span class="status-dot"></span>
+                  <span id="openclaw-status-text">Checking...</span>
+                </div>
+              </div>
+
+              <div class="tool-metrics">
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Gateway</span>
+                  <span class="tool-metric-value" id="openclaw-gateway">-</span>
+                </div>
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Active Sessions</span>
+                  <span class="tool-metric-value" id="openclaw-sessions">-</span>
+                </div>
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Config</span>
+                  <span class="tool-metric-value" id="openclaw-config-path">-</span>
+                </div>
+              </div>
+
+              <div class="tool-config-viewer" id="openclaw-config-viewer" style="display: none">
+                <div class="tool-config-title">Configuration</div>
+                <pre class="tool-config-pre" id="openclaw-config-content"></pre>
+              </div>
+
+              <div class="tool-actions">
+                <button
+                  class="tool-action-btn success"
+                  onclick="runToolAction('openclaw', 'gateway-start')"
+                  title="Start gateway"
+                >
+                  ▶ Start
+                </button>
+                <button
+                  class="tool-action-btn danger"
+                  onclick="runToolAction('openclaw', 'gateway-stop')"
+                  title="Stop gateway"
+                >
+                  ⏹ Stop
+                </button>
+                <button
+                  class="tool-action-btn warning"
+                  onclick="runToolAction('openclaw', 'gateway-restart')"
+                  title="Restart gateway"
+                >
+                  🔁 Restart
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('openclaw', 'status')"
+                  title="Gateway status"
+                >
+                  🔍 Status
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="toggleToolConfig('openclaw')"
+                  title="View config"
+                  id="openclaw-config-btn"
+                >
+                  ⚙️ Config
+                </button>
+              </div>
+
+              <div class="tool-output" id="openclaw-output" style="display: none">
+                <div class="tool-output-label">Output</div>
+                <pre class="tool-output-pre" id="openclaw-output-text"></pre>
+              </div>
+            </div>
+
+            <!-- Claude CLI Card -->
+            <div class="tool-card" id="tool-card-claude">
+              <div class="tool-card-header">
+                <div class="tool-icon claude">🤖</div>
+                <div class="tool-info">
+                  <div class="tool-name">Claude CLI</div>
+                  <div class="tool-version" id="claude-version">Loading...</div>
+                </div>
+                <div class="tool-status-badge" id="claude-status-badge">
+                  <span class="status-dot"></span>
+                  <span id="claude-status-text">Checking...</span>
+                </div>
+              </div>
+
+              <div class="tool-metrics">
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Installed</span>
+                  <span class="tool-metric-value" id="claude-installed">-</span>
+                </div>
+                <div class="tool-metric">
+                  <span class="tool-metric-label">Config</span>
+                  <span class="tool-metric-value" id="claude-config-path">-</span>
+                </div>
+              </div>
+
+              <div class="tool-config-viewer" id="claude-config-viewer" style="display: none">
+                <div class="tool-config-title">Configuration</div>
+                <pre class="tool-config-pre" id="claude-config-content"></pre>
+              </div>
+
+              <div class="tool-actions">
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('claude', 'version')"
+                  title="Check version"
+                >
+                  📋 Version
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('claude', 'config-show')"
+                  title="Show config"
+                >
+                  ⚙️ Config
+                </button>
+                <button
+                  class="tool-action-btn"
+                  onclick="runToolAction('claude', 'status')"
+                  title="Get status"
+                >
+                  🔍 Status
+                </button>
+              </div>
+
+              <div class="tool-output" id="claude-output" style="display: none">
+                <div class="tool-output-label">Output</div>
+                <pre class="tool-output-pre" id="claude-output-text"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- About Section -->
         <div class="section" id="about-section">
           <div class="section-header">
@@ -4566,6 +4786,148 @@
         }
       }
 
+      // ========================================================================
+      // Tool Control Center
+      // ========================================================================
+
+      let toolsData = null;
+
+      async function fetchToolsStatus() {
+        try {
+          const res = await fetch("/api/tools");
+          toolsData = await res.json();
+          renderToolsStatus(toolsData);
+        } catch (e) {
+          console.error("[Tools] Failed to fetch tools status:", e);
+        }
+      }
+
+      function refreshToolsStatus() {
+        const btn = document.getElementById("tools-refresh-btn");
+        if (btn) btn.textContent = "⏳";
+        fetchToolsStatus().finally(() => {
+          const b = document.getElementById("tools-refresh-btn");
+          if (b) b.textContent = "🔄";
+        });
+      }
+
+      function renderToolCard(toolKey, info) {
+        if (!info) return;
+
+        const versionEl = document.getElementById(`${toolKey}-version`);
+        const installedEl = document.getElementById(`${toolKey}-installed`);
+        const statusBadge = document.getElementById(`${toolKey}-status-badge`);
+        const statusText = document.getElementById(`${toolKey}-status-text`);
+        const configPathEl = document.getElementById(`${toolKey}-config-path`);
+        const card = document.getElementById(`tool-card-${toolKey}`);
+
+        if (versionEl) versionEl.textContent = info.version || "Unknown";
+        if (installedEl) installedEl.textContent = info.installed ? "Yes" : "No";
+
+        if (statusText) {
+          statusText.textContent = info.installed
+            ? info.running
+              ? "Running"
+              : info.status || "Installed"
+            : "Not installed";
+        }
+
+        if (statusBadge) {
+          statusBadge.className = `tool-status-badge ${info.running ? "running" : info.installed ? "installed" : "missing"}`;
+        }
+
+        if (card) {
+          card.className = `tool-card ${info.installed ? (info.running ? "running" : "installed") : "missing"}`;
+        }
+
+        if (configPathEl) {
+          if (info.configPath) {
+            const parts = info.configPath.split("/");
+            configPathEl.textContent = "~/" + parts.slice(-3).join("/");
+            configPathEl.title = info.configPath;
+          } else {
+            configPathEl.textContent = info.configError || "Not found";
+          }
+        }
+
+        // Openclaw-specific fields
+        if (toolKey === "openclaw") {
+          const gwEl = document.getElementById("openclaw-gateway");
+          const sessEl = document.getElementById("openclaw-sessions");
+          if (gwEl)
+            gwEl.textContent = info.gatewayStatus
+              ? info.running
+                ? "Running"
+                : "Stopped"
+              : "Unknown";
+          if (sessEl)
+            sessEl.textContent =
+              info.activeSessions !== undefined
+                ? `${info.activeSessions} active / ${info.totalSessions} total`
+                : "-";
+        }
+
+        // Populate config viewer content
+        if (info.config) {
+          const configContent = document.getElementById(`${toolKey}-config-content`);
+          if (configContent) {
+            configContent.textContent = JSON.stringify(info.config, null, 2);
+          }
+        }
+      }
+
+      function renderToolsStatus(data) {
+        if (!data) return;
+        renderToolCard("opencode", data.opencode);
+        renderToolCard("openclaw", data.openclaw);
+        renderToolCard("claude", data.claude);
+      }
+
+      function toggleToolConfig(toolKey) {
+        const viewer = document.getElementById(`${toolKey}-config-viewer`);
+        const btn = document.getElementById(`${toolKey}-config-btn`);
+        if (!viewer) return;
+        const isVisible = viewer.style.display !== "none";
+        viewer.style.display = isVisible ? "none" : "block";
+        if (btn) btn.textContent = isVisible ? "⚙️ Config" : "⚙️ Hide";
+      }
+
+      async function runToolAction(tool, action) {
+        const outputEl = document.getElementById(`${tool}-output`);
+        const outputText = document.getElementById(`${tool}-output-text`);
+
+        if (outputEl) outputEl.style.display = "block";
+        if (outputText) outputText.textContent = "Running...";
+
+        try {
+          const res = await fetch("/api/tools/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tool, action }),
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            if (outputText) outputText.textContent = data.output || "(no output)";
+            showToast(
+              `${tool} ${action}: ${(data.output || "").split("\n")[0].substring(0, 60)}`,
+              "success",
+            );
+          } else {
+            if (outputText) outputText.textContent = data.error || data.output || "Failed";
+            showToast(`${tool} ${action} failed: ${data.error || "Unknown error"}`, "error");
+          }
+
+          // Refresh status after state-changing actions
+          if (["gateway-start", "gateway-stop", "gateway-restart"].includes(action)) {
+            setTimeout(fetchToolsStatus, 2000);
+          }
+        } catch (e) {
+          if (outputText) outputText.textContent = "Error: " + e.message;
+          showToast(`Error running ${tool} ${action}: ${e.message}`, "error");
+        }
+      }
+
       // Toast notifications
       function showToast(message, type = "success") {
         const container = document.getElementById("toast-container");
@@ -4593,6 +4955,9 @@
         // Fetch data after short delay to ensure DOM is ready
         // This fixes a race condition on initial page load
         setTimeout(fetchData, 100);
+
+        // Load Tool Control Center status
+        setTimeout(fetchToolsStatus, 500);
 
         // Apply privacy settings on load
         updateHostnameDisplay();
