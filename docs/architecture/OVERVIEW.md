@@ -113,7 +113,8 @@ OpenClaw Command Center is a real-time dashboard for monitoring and managing AI 
 
 ### Server (`lib/server.js`)
 
-- Express.js HTTP server
+- Raw Node.js `http` module (no Express — zero production dependencies)
+- Manual route dispatch via `if/else if` on `pathname`
 - Static file serving from `/public`
 - API routes under `/api/*`
 - SSE endpoint at `/api/events`

@@ -4520,11 +4520,18 @@
         }
       }
 
-      // Quick Actions
+      // Quick Actions — all use POST to prevent CSRF via GET requests
+      async function callAction(action) {
+        return fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        }).then((r) => r.json());
+      }
+
       async function runHealthCheck() {
         try {
-          const response = await fetch("/api/action?action=health-check");
-          const data = await response.json();
+          const data = await callAction("health-check");
 
           if (data.success) {
             showToast("✅ Health check passed", "success");
@@ -4538,8 +4545,7 @@
 
       async function getGatewayStatus() {
         try {
-          const response = await fetch("/api/action?action=gateway-status");
-          const data = await response.json();
+          const data = await callAction("gateway-status");
 
           if (data.success) {
             showToast("🚪 Gateway: " + data.output, "success");
@@ -4553,8 +4559,7 @@
 
       async function pruneStalesSessions() {
         try {
-          const response = await fetch("/api/action?action=prune-stale");
-          const data = await response.json();
+          const data = await callAction("prune-stale");
 
           if (data.success) {
             showToast("🧹 " + data.output, "success");

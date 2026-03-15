@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy this file to channel-map.json and replace with your Slack channel IDs.",
+  "_format": "{ \"CHANNEL_ID_LOWERCASE\": \"#channel-name\" }",
+  "_example_c0aax7y80np": "#cc-meta"
+}

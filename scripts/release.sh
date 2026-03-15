@@ -103,10 +103,11 @@ if [[ -f package.json ]]; then
     npm version "$VERSION" --no-git-tag-version
 fi
 
-# Update SKILL.md version if it exists
+# Update SKILL.md YAML frontmatter version field
+# SKILL.md uses "version: X.Y.Z" frontmatter (not a Markdown table)
 if [[ -f SKILL.md ]]; then
-    sed -i '' "s/\*\*Version\*\* | \`[^\"]*\`/\*\*Version\*\* | \`$VERSION\`/" SKILL.md 2>/dev/null || \
-    sed -i "s/\*\*Version\*\* | \`[^\"]*\`/\*\*Version\*\* | \`$VERSION\`/" SKILL.md
+    sed -i '' "s/^version: .*/version: $VERSION/" SKILL.md 2>/dev/null || \
+    sed -i "s/^version: .*/version: $VERSION/" SKILL.md
 fi
 
 # Commit version bump
